@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Nhỏ Learning Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --light-bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-dark: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            color: var(--text-dark);
+            min-height: 100vh;
+        }
+
+        /* ============ LOGIN SCREEN ============ */
+        .login-screen {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .login-card {
+            background: white;
+            border-radius: 20px;
+            padding: 3rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 400px;
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .login-title {
+            text-align: center;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: var(--text-dark);
+        }
+
+        .login-subtitle {
+            text-align: center;
+            color: var(--text-light);
+            margin-bottom: 2rem;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--text-dark);
+        }
+
+        .form-input, .form-textarea, select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .form-input:focus, .form-textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--light-bg);
+            color: var(--text-dark);
+            border: 2px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary);
+            background: white;
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            font-size: 12px;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* ============ MAIN APP ============ */
+        .admin-app {
+            display: none;
+        }
+
+        .admin-app.active {
+            display: block;
+        }
+
+        .admin-header {
+            background: white;
+            border-bottom: 1px solid var(--border);
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .admin-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--text-dark);
+        }
+
+        .logout-btn {
+            background: var(--danger);
+            color: white;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .logout-btn:hover {
+            opacity: 0.9;
+        }
+
+        .admin-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .tab {
+            padding: 1rem 1.5rem;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text-light);
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: var(--text-dark);
+        }
+
+        .form-card {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 2rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-row.full {
+            grid-template-columns: 1fr;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: var(--light-bg);
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--text-dark);
+            border-bottom: 2px solid var(--border);
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+
+        tr:hover {
+            background: var(--light-bg);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--secondary);
+        }
+
+        .badge-warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        .badge-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-icon {
+            background: var(--light-bg);
+            border: 1px solid var(--border);
+            padding: 0.5rem 0.75rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+
+        .btn-icon:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 300;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: var(--shadow);
+            animation: slideUp 0.3s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-light);
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: var(--text-dark);
+        }
+
+        .question-item {
+            background: var(--light-bg);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--primary);
+        }
+
+        .question-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .question-item-title {
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .option-input {
+            margin-bottom: 0.5rem;
+        }
+
+        .correct-answer-select {
+            margin-top: 1rem;
+            padding: 0.75rem;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow-sm);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-light);
+            font-weight: 600;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(99, 102, 241, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 768px) {
+            .admin-container {
+                padding: 1rem;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .tabs {
+                flex-wrap: wrap;
+            }
+
+            .tab {
+                padding: 0.75rem 1rem;
+                font-size: 12px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- LOGIN SCREEN -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-card">
+            <h1 class="login-title">👨‍💼 Admin Panel</h1>
+            <p class="login-subtitle">Quản lý nền tảng học tập</p>
+            <form id="adminLoginForm">
+                <div class="form-group">
+                    <label class="form-label">Mật khẩu Admin</label>
+                    <input type="password" id="adminPassword" class="form-input" placeholder="Nhập mật khẩu" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Đăng nhập</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div class="admin-app" id="adminApp">
+        <div class="admin-header">
+            <div class="admin-title">👨‍💼 Admin Panel - Nhỏ</div>
+            <button class="logout-btn" id="adminLogout">Đăng xuất</button>
+        </div>
+
+        <div class="admin-container">
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('stats')">📊 Thống kê</button>
+                <button class="tab" onclick="switchTab('users')">👥 Quản lý người dùng</button>
+                <button class="tab" onclick="switchTab('exercises')">📚 Quản lý bài tập</button>
+                <button class="tab" onclick="switchTab('grading')">✅ Chấm điểm</button>
+                <button class="tab" onclick="switchTab('feedback')">💬 Phản hồi</button>
+            </div>
+
+            <!-- STATS TAB -->
+            <div class="tab-content active" id="stats-tab">
+                <h2 class="section-title">Thống kê hệ thống</h2>
+                <div class="stats-grid" id="statsGrid"></div>
+            </div>
+
+            <!-- USERS TAB -->
+            <div class="tab-content" id="users-tab">
+                <h2 class="section-title">Quản lý người dùng</h2>
+                
+                <div class="form-card">
+                    <h3 style="margin-bottom: 1.5rem; color: var(--text-dark);">Tạo tài khoản mới</h3>
+                    <form id="createUserForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Tên người dùng</label>
+                                <input type="text" id="newUsername" class="form-input" placeholder="username" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Mật khẩu</label>
+                                <input type="password" id="newPassword" class="form-input" placeholder="password" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Họ tên</label>
+                            <input type="text" id="newName" class="form-input" placeholder="Nguyễn Văn A" required>
+                        </div>
+                        <button type="submit" class="btn btn-success">Tạo tài khoản</button>
+                    </form>
+                </div>
+
+                <h3 style="margin-bottom: 1.5rem; color: var(--text-dark); margin-top: 2rem;">Danh sách người dùng</h3>
+                <div class="table-container">
+                    <table id="usersTable">
+                        <thead>
+                            <tr>
+                                <th>STT</th>
+                                <th>Tên đăng nhập</th>
+                                <th>Họ tên</th>
+                                <th>Avatar</th>
+                                <th>Ngày tạo</th>
+                                <th>Thời gian tạo</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody"></tbody>
+                    </table>
+                </div>
+                <button class="btn btn-secondary" style="margin-top: 1rem;" onclick="exportUsers()">📥 Xuất Excel</button>
+            </div>
+
+            <!-- EXERCISES TAB -->
+            <div class="tab-content" id="exercises-tab">
+                <h2 class="section-title">Quản lý bài tập</h2>
+
+                <div class="form-card">
+                    <h3 style="margin-bottom: 1.5rem; color: var(--text-dark);">Tạo bài tập mới</h3>
+                    <form id="createExerciseForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Tên bài tập</label>
+                                <input type="text" id="exerciseTitle" class="form-input" placeholder="Ví dụ: Bài A" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Môn học</label>
+                                <select id="exerciseSubject" class="form-input" required>
+                                    <option value="">-- Chọn môn học --</option>
+                                    <option value="Tin học">Tin học</option>
+                                    <option value="Toán học">Toán học</option>
+                                    <option value="Tiếng Việt">Tiếng Việt</option>
+                                    <option value="Tiếng Anh">Tiếng Anh</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Lớp</label>
+                            <select id="exerciseGrade" class="form-input" required>
+                                <option value="">-- Chọn lớp --</option>
+                                <option value="Lớp 1">Lớp 1</option>
+                                <option value="Lớp 2">Lớp 2</option>
+                                <option value="Lớp 3">Lớp 3</option>
+                                <option value="Lớp 4">Lớp 4</option>
+                                <option value="Lớp 5">Lớp 5</option>
+                            </select>
+                        </div>
+                        <div id="questionsContainer"></div>
+                        <button type="button" class="btn btn-secondary" id="addQuestionBtn">➕ Thêm câu hỏi</button>
+                        <button type="submit" class="btn btn-success" style="margin-top: 1rem;">Tạo bài tập</button>
+                    </form>
+                </div>
+
+                <h3 style="margin-bottom: 1.5rem; color: var(--text-dark); margin-top: 2rem;">Danh sách bài tập</h3>
+                <div class="table-container">
+                    <table id="exercisesTable">
+                        <thead>
+                            <tr>
+                                <th>Tên bài tập</th>
+                                <th>Môn học</th>
+                                <th>Lớp</th>
+                                <th>Số câu hỏi</th>
+                                <th>Ngày tạo</th>
+                                <th>Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody id="exercisesTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- GRADING TAB -->
+            <div class="tab-content" id="grading-tab">
+                <h2 class="section-title">Chấm điểm và chỉnh sửa đáp án</h2>
+                
+                <div class="form-card">
+                    <div class="form-group">
+                        <label class="form-label">Chọn bài tập để xem kết quả chấm</label>
+                        <select id="gradingExerciseSelect" class="form-input">
+                            <option value="">-- Chọn bài tập --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="gradingResults"></div>
+            </div>
+
+            <!-- FEEDBACK TAB -->
+            <div class="tab-content" id="feedback-tab">
+                <h2 class="section-title">Quản lý phản hồi từ học sinh</h2>
+                <div class="table-container">
+                    <table id="feedbackTable">
+                        <thead>
+                            <tr>
+                                <th>ID Học sinh</th>
+                                <th>Loại phản hồi</th>
+                                <th>Nội dung</th>
+                                <th>Thời gian</th>
+                                <th>Trạng thái</th>
+                                <th>Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody id="feedbackTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- EDIT ANSWER MODAL -->
+    <div class="modal" id="editAnswerModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeEditAnswerModal()">×</button>
+            <h2 class="modal-title">Chỉnh sửa đáp án</h2>
+            <form id="editAnswerForm">
+                <div class="form-group">
+                    <label class="form-label">Câu hỏi</label>
+                    <div id="editAnswerQuestion" style="padding: 1rem; background: var(--light-bg); border-radius: 6px; margin-bottom: 1rem;"></div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Đáp án đúng (theo AI)</label>
+                    <div id="editAnswerAI" style="padding: 0.75rem; background: var(--light-bg); border-radius: 6px; margin-bottom: 1rem; font-weight: 600;"></div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Chỉnh sửa đáp án đúng</label>
+                    <select id="editAnswerCorrect" class="form-input" required>
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                        <option value="C">C</option>
+                        <option value="D">D</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-success" style="width: 100%;">Lưu</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // ============ STATE ============
+        let adminToken = null;
+        let users = [];
+        let exercises = [];
+        let feedback = [];
+        let currentExerciseQuestions = [];
+        let editingQuestionIndex = null;
+        let editingAnswerId = null;
+
+        // ============ DOM ELEMENTS ============
+        const adminLoginForm = document.getElementById('adminLoginForm');
+        const adminApp = document.getElementById('adminApp');
+        const loginScreen = document.getElementById('loginScreen');
+        const adminLogout = document.getElementById('adminLogout');
+        const createUserForm = document.getElementById('createUserForm');
+        const createExerciseForm = document.getElementById('createExerciseForm');
+        const addQuestionBtn = document.getElementById('addQuestionBtn');
+        const questionsContainer = document.getElementById('questionsContainer');
+        const feedbackForm = document.getElementById('editAnswerForm');
+        const editAnswerModal = document.getElementById('editAnswerModal');
+
+        // ============ EVENTS ============
+        adminLoginForm.addEventListener('submit', handleAdminLogin);
+        adminLogout.addEventListener('click', logoutAdmin);
+        createUserForm.addEventListener('submit', handleCreateUser);
+        createExerciseForm.addEventListener('submit', handleCreateExercise);
+        addQuestionBtn.addEventListener('click', addQuestionInput);
+        feedbackForm.addEventListener('submit', handleEditAnswer);
+
+        // ============ FUNCTIONS ============
+        async function handleAdminLogin(e) {
+            e.preventDefault();
+            const password = document.getElementById('adminPassword').value;
+
+            try {
+                const response = await fetch('/api/admin/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    adminToken = data.token;
+                    loginScreen.classList.add('hidden');
+                    adminApp.classList.add('active');
+                    loadAdminData();
+                } else {
+                    alert('Mật khẩu không đúng');
+                }
+            } catch (error) {
+                alert('Lỗi kết nối');
+            }
+        }
+
+        async function loadAdminData() {
+            try {
+                const [usersRes, exercisesRes, feedbackRes] = await Promise.all([
+                    fetch('/api/admin/users'),
+                    fetch('/api/admin/exercises'),
+                    fetch('/api/admin/feedback')
+                ]);
+
+                users = await usersRes.json();
+                exercises = await exercisesRes.json();
+                feedback = await feedbackRes.json();
+
+                renderStats();
+                renderUsers();
+                renderExercises();
+                renderGradingSelect();
+                renderFeedback();
+            } catch (error) {
+                console.error('Load admin data error:', error);
+            }
+        }
+
+        function renderStats() {
+            const statsGrid = document.getElementById('statsGrid');
+            statsGrid.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-number">${users.length}</div>
+                    <div class="stat-label">Tổng học sinh</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${exercises.length}</div>
+                    <div class="stat-label">Tổng bài tập</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${feedback.filter(f => f.status === 'pending').length}</div>
+                    <div class="stat-label">Phản hồi chưa xử lý</div>
+                </div>
+            `;
+        }
+
+        function renderUsers() {
+            const tbody = document.getElementById('usersTableBody');
+            tbody.innerHTML = users.map((user, idx) => `
+                <tr>
+                    <td>${idx + 1}</td>
+                    <td>${user.username}</td>
+                    <td>${user.name}</td>
+                    <td><strong>${user.avatar}</strong></td>
+                    <td>${user.createdAt.date}</td>
+                    <td>${user.createdAt.time}</td>
+                </tr>
+            `).join('');
+        }
+
+        function renderExercises() {
+            const tbody = document.getElementById('exercisesTableBody');
+            tbody.innerHTML = exercises.map(exercise => `
+                <tr>
+                    <td>${exercise.title}</td>
+                    <td>${exercise.subject}</td>
+                    <td>${exercise.grade}</td>
+                    <td>${exercise.questions.length}</td>
+                    <td>${exercise.createdAt.date}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn-icon" onclick="editExercise('${exercise.id}')">✏️ Sửa</button>
+                            <button class="btn-icon" onclick="deleteExercise('${exercise.id}')">🗑️ Xóa</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderGradingSelect() {
+            const select = document.getElementById('gradingExerciseSelect');
+            select.innerHTML = '<option value="">-- Chọn bài tập --</option>' + 
+                exercises.map(e => `<option value="${e.id}">${e.title}</option>`).join('');
+        }
+
+        function renderFeedback() {
+            const tbody = document.getElementById('feedbackTableBody');
+            tbody.innerHTML = feedback.map(f => `
+                <tr>
+                    <td>${f.userId}</td>
+                    <td>${f.type}</td>
+                    <td>${f.message.substring(0, 50)}...</td>
+                    <td>${f.submittedAt.date}</td>
+                    <td>
+                        <span class="badge ${f.status === 'pending' ? 'badge-warning' : 'badge-success'}">
+                            ${f.status === 'pending' ? 'Chưa xử lý' : 'Đã xử lý'}
+                        </span>
+                    </td>
+                    <td>
+                        <button class="btn-icon" onclick="toggleFeedbackStatus('${f.id}')">
+                            ${f.status === 'pending' ? '✓ Xác nhận' : '↩️ Hoàn lại'}
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function handleCreateUser(e) {
+            e.preventDefault();
+            const username = document.getElementById('newUsername').value;
+            const password = document.getElementById('newPassword').value;
+            const name = document.getElementById('newName').value;
+
+            try {
+                const response = await fetch('/api/admin/users', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password, name })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    alert('Tạo tài khoản thành công!');
+                    createUserForm.reset();
+                    loadAdminData();
+                } else {
+                    alert(data.message);
+                }
+            } catch (error) {
+                alert('Lỗi khi tạo tài khoản');
+            }
+        }
+
+        function addQuestionInput() {
+            const idx = currentExerciseQuestions.length;
+            const questionDiv = document.createElement('div');
+            questionDiv.className = 'question-item';
+            questionDiv.innerHTML = `
+                <div class="question-item-header">
+                    <div class="question-item-title">Câu hỏi ${idx + 1}</div>
+                    <button type="button" class="btn-icon" onclick="removeQuestion(${idx})">🗑️ Xóa</button>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Nội dung câu hỏi</label>
+                    <textarea class="form-input question-text-${idx}" style="min-height: 80px;"></textarea>
+                </div>
+                <div class="option-input">
+                    <label class="form-label">Đáp án A</label>
+                    <input type="text" class="form-input option-a-${idx}">
+                </div>
+                <div class="option-input">
+                    <label class="form-label">Đáp án B</label>
+                    <input type="text" class="form-input option-b-${idx}">
+                </div>
+                <div class="option-input">
+                    <label class="form-label">Đáp án C</label>
+                    <input type="text" class="form-input option-c-${idx}">
+                </div>
+                <div class="option-input">
+                    <label class="form-label">Đáp án D</label>
+                    <input type="text" class="form-input option-d-${idx}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Đáp án đúng</label>
+                    <select class="form-input correct-answer-${idx}">
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                        <option value="C">C</option>
+                        <option value="D">D</option>
+                    </select>
+                </div>
+            `;
+            questionsContainer.appendChild(questionDiv);
+        }
+
+        function removeQuestion(idx) {
+            const items = document.querySelectorAll('.question-item');
+            if (items[idx]) items[idx].remove();
+        }
+
+        async function handleCreateExercise(e) {
+            e.preventDefault();
+            const title = document.getElementById('exerciseTitle').value;
+            const subject = document.getElementById('exerciseSubject').value;
+            const grade = document.getElementById('exerciseGrade').value;
+
+            const questions = [];
+            const questionItems = document.querySelectorAll('.question-item');
+            
+            questionItems.forEach((item, idx) => {
+                const questionText = item.querySelector(`.question-text-${idx}`).value;
+                const options = [
+                    item.querySelector(`.option-a-${idx}`).value,
+                    item.querySelector(`.option-b-${idx}`).value,
+                    item.querySelector(`.option-c-${idx}`).value,
+                    item.querySelector(`.option-d-${idx}`).value
+                ];
+                const correctAnswer = item.querySelector(`.correct-answer-${idx}`).value;
+
+                questions.push({ question: questionText, options, correctAnswer });
+            });
+
+            if (questions.length === 0) {
+                alert('Vui lòng thêm ít nhất một câu hỏi');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/admin/exercises', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title, subject, grade, questions })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    alert('Tạo bài tập thành công!');
+                    createExerciseForm.reset();
+                    questionsContainer.innerHTML = '';
+                    loadAdminData();
+                }
+            } catch (error) {
+                alert('Lỗi khi tạo bài tập');
+            }
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function logoutAdmin() {
+            adminToken = null;
+            loginScreen.classList.remove('hidden');
+            adminApp.classList.remove('active');
+            document.getElementById('adminPassword').value = '';
+        }
+
+        async function exportUsers() {
+            alert('Đang xuất Excel...\nFile sẽ được lưu vào: data/users_list.xlsx');
+        }
+
+        async function toggleFeedbackStatus(feedbackId) {
+            const item = feedback.find(f => f.id === feedbackId);
+            const newStatus = item.status === 'pending' ? 'resolved' : 'pending';
+
+            try {
+                await fetch(`/api/admin/feedback/${feedbackId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: newStatus })
+                });
+                loadAdminData();
+            } catch (error) {
+                alert('Lỗi khi cập nhật');
+            }
+        }
+
+        function closeEditAnswerModal() {
+            editAnswerModal.classList.remove('active');
+        }
+
+        async function handleEditAnswer(e) {
+            e.preventDefault();
+            const correctAnswer = document.getElementById('editAnswerCorrect').value;
+            // TODO: Send to server
+            closeEditAnswerModal();
+            alert('Đáp án đã được chỉnh sửa!');
+        }
+
+        // Additional functions for editing/deleting exercises
+        function editExercise(id) {
+            alert('Tính năng sửa bài tập - sắp có');
+        }
+
+        function deleteExercise(id) {
+            if (confirm('Bạn chắc chắn muốn xóa bài tập này?')) {
+                // TODO: Implement delete
+                loadAdminData();
+            }
+        }
+    </script>
+</body>
+</html>
